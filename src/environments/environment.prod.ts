@@ -1,5 +1,5 @@
 export const environment = {
   production: true,
-  baseURL: 'https://green-hospital-api.onrender.com/api/',
-  socketURL: 'https://green-hospital-api.onrender.com'
+  baseURL: 'https://green-hospital-api.vercel.app/api/',
+  socketURL: 'https://green-hospital-api.vercel.app'
 };
