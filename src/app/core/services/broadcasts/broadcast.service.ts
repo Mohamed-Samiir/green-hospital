@@ -5,7 +5,6 @@ import { io, Socket } from 'socket.io-client';
 import { environment } from 'src/environments/environment';
 import { BaseResponseModel } from '../../ng-model/base-response-model';
 import { BroadcastMessage } from '../../interfaces/broadcast-message';
-import { AuthService } from '../auth.service';
 
 @Injectable({
   providedIn: 'root'
@@ -23,28 +22,20 @@ export class BroadcastService {
   private clearHistoryURL = environment.baseURL + 'broadcasts/clearHistory';
 
   constructor(
-    private http: HttpClient,
-    private authService: AuthService
+    private http: HttpClient
   ) {
     this.initializeSocket();
   }
 
   private initializeSocket() {
     this.socket = io(environment.socketURL || environment.baseURL.replace('/api/', ''), {
-      transports: ['websocket', 'polling']
+      transports: ['websocket', 'polling'],
+      // A function, so every connection uses the token of the current session
+      auth: (cb) => cb({ token: JSON.parse(localStorage.getItem('User') || '{}').token })
     });
 
     this.socket.on('connect', () => {
       console.log('Connected to broadcast server');
-      // Authenticate socket connection
-      if (this.authService.isLoggedIn()) {
-        const user = JSON.parse(localStorage.getItem('User') || '{}');
-        this.socket.emit('authenticate', {
-          userId: user._id,
-          userEmail: user.email,
-          isAdmin: user.isAdmin
-        });
-      }
     });
 
     this.socket.on('disconnect', () => {
@@ -76,6 +67,8 @@ export class BroadcastService {
 
   // Get all broadcast messages
   getMessages(): Observable<BaseResponseModel> {
+    // The panel disconnects when it closes, so reconnect when it opens again
+    this.reconnect();
     return this.http.get<BaseResponseModel>(this.getMessagesURL);
   }
 

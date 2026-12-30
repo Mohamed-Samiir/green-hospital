@@ -33,7 +33,7 @@ export class AddUserComponent implements OnInit, OnChanges {
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['selectedUser'].currentValue) {
       this.addUserFormGroup.patchValue({ ...changes['selectedUser'].currentValue, password: null })
-      this.addUserFormGroup.get('password').clearValidators()
+      this.addUserFormGroup.get('password').setValidators([Validators.minLength(8)])
       this.addUserFormGroup.get('password').updateValueAndValidity()
     }
   }
@@ -42,7 +42,7 @@ export class AddUserComponent implements OnInit, OnChanges {
     this.addUserFormGroup = this.fb.group({
       name: [null, [Validators.required, Validators.pattern("^[\u0621-\u064A ]+$"), Validators.minLength(3), Validators.maxLength(100)]],
       email: [null, [Validators.required, Validators.email, Validators.minLength(5), Validators.maxLength(100)]],
-      password: [null, [Validators.required]],
+      password: [null, [Validators.required, Validators.minLength(8)]],
       isAdmin: [false, [Validators.required]],
       isActive: [true, [Validators.required]]
     })
